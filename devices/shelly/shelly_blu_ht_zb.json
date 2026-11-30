@@ -1,5 +1,6 @@
 {
   "schema": "devcap1.schema.json",
+  "uuid": "cd3628e4-5ab8-41b4-9d7e-3ecf67694575",
   "manufacturername": "Shelly",
   "modelid": "BLU H&T ZB",
   "vendor": "Shelly",
