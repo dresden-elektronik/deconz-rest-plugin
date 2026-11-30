@@ -110,7 +110,6 @@
             700,
             3200
           ],
-          "default": 700,
           "refresh.interval": 600,
           "read": {
             "fn": "zcl:attr",
