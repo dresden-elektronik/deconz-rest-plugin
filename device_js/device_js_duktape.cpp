@@ -1053,6 +1053,10 @@ void DJS_InitDuktape(DeviceJsPrivate *d)
     // Adapted from https://github.com/dresden-elektronik/deconz-rest-plugin/pull/8631#issuecomment-4902059135
     // Called with array of arrays, each with 3 elements [clusterId, commandId | commandIds[], button | function]
     // Note: array functions aren't supported by DucktapeJS hence use function(){ return 1001; }.
+    //
+    // A plain commandId matches only cluster specific commands. Profile wide commands are
+    // selected with bit 8 set (0x100 | commandId), e.g. ZCL_REPORT for Report Attributes.
+    // If a function returns undefined the entry is skipped and matching continues.
 
     // Example: Ikea on/off switch
     // move 0x01
@@ -1066,11 +1070,23 @@ void DJS_InitDuktape(DeviceJsPrivate *d)
     //     [8, 1, 2001]
     // ])
 
-    const char *PF_button_event = "function button_event(list) {"
+    // Example: Sonoff ZBMINIR2 toggle command and attribute 0x0028 report
+    // button_event([
+    //     [0x0006, 0x02, 1002],
+    //     [0xFC11, ZCL_REPORT, function() {
+    //         if (ZclFrame.at(0) !== 0x28 || ZclFrame.at(1) !== 0x00) return;
+    //         return {2: 1004, 3: 1001, 4: 1002, 5: 2002}[ZclFrame.at(3)];
+    //     }]
+    // ])
+
+    const char *PF_button_event = "var ZCL_REPORT = 0x10A;"
+                                  "function button_event(list) {"
+                                  "var cmd = (ZclFrame.isClCmd ? 0 : 0x100) | ZclFrame.cmd;"
                                   "for (var i = 0; i < list.length; i++) { var e = list[i];"
                                   "if (!Array.isArray(e) || e.length !== 3) return;"
-                                  "if (ClusterId === e[0] && (ZclFrame.cmd === e[1] || (Array.isArray(e[1]) && e[1].indexOf(ZclFrame.cmd) >= 0))) {"
-                                  "Item.val = typeof e[2] === 'function' ? e[2]() : e[2]; return;"
+                                  "if (ClusterId === e[0] && (cmd === e[1] || (Array.isArray(e[1]) && e[1].indexOf(cmd) >= 0))) {"
+                                  "var v = typeof e[2] === 'function' ? e[2]() : e[2];"
+                                  "if (v !== undefined) { Item.val = v; return; }"
                                   "}} }";
 
     if (duk_peval_string(ctx, PF_button_event) != 0)
