@@ -810,7 +810,9 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                         }
                     }
                 }
-				
+
+                bool writePending = false;
+
                 if (rid.suffix == RConfigHostFlags) // Eurotronic Spirit
                 {
                     if (devManaged && rsub)
@@ -1894,7 +1896,7 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                         updated = true;
                     }
                 }
-                if (rid.suffix == RConfigWindowCoveringType) // Unsigned integer
+                else if (rid.suffix == RConfigWindowCoveringType) // Unsigned integer
                 {
                     if (sensor->modelId().startsWith(QLatin1String("J1")))
                     {
@@ -2012,6 +2014,22 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                                                    QString("parameter, %1, not available").arg(pi.key())));
                     }
                 }
+                else if (devManaged && rsub && item->isPublic() &&
+                         ddfItem.descriptor.access != ResourceItemDescriptor::Access::ReadOnly &&
+                         DA_GetWriteFunction(ddfItem.writeParameters))
+                {
+                    ResourceItem copy(item->descriptor());
+                    if (!copy.setValue(val))
+                    {
+                        rsp.list.append(errorToMap(ERR_INVALID_VALUE, QString("/sensors/%1/config/%2").arg(id).arg(pi.key()),
+                                                   QString("invalid value, %1, for parameter %2").arg(map[pi.key()].toString()).arg(pi.key())));
+                        continue;
+                    }
+
+                    change.addTargetValue(rid.suffix, copy.toVariant());
+                    rsub->addStateChange(change);
+                    writePending = true;
+                }
 
                 if (updated)
                 {
@@ -2032,6 +2050,14 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                     }
 
                     save = true;
+                }
+                else if (writePending)
+                {
+                    QVariantMap rspItem;
+                    QVariantMap rspItemState;
+                    rspItemState[QString("/sensors/%1/config/%2").arg(id).arg(pi.key())] = val;
+                    rspItem[QLatin1String("success")] = rspItemState;
+                    rsp.list.append(rspItem);
                 }
                 else
                 {
