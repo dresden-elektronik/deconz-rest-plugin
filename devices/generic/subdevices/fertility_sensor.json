@@ -5,6 +5,10 @@
   "ui_name": "Fertility sensor",
   "restapi": "/sensors",
   "order": 100,
+  "uuid": [
+    "$address.ext",
+    "0x01"
+  ],
   "items": [
     "config/on",
     "config/offset",
