@@ -3247,18 +3247,10 @@ static DeviceDescription::Item DDF_ParseItem(DDF_ParseContext *pctx, const QJson
             if (obj.contains(QLatin1String("range")))
             {
                 const auto range = obj.value(QLatin1String("range")).toArray();
-                if (range.count() == 2)
+                if (range.count() == 2 && range.at(0).isDouble() && range.at(1).isDouble())
                 {
-                    bool ok1 = false;
-                    bool ok2 = false;
-                    double rangeMin = range.at(0).toString().toDouble(&ok1);
-                    double rangeMax = range.at(1).toString().toDouble(&ok2);
-
-                    if (ok1 && ok2)
-                    {
-                        rid.validMin = rangeMin;
-                        rid.validMax = rangeMax;
-                    }
+                    rid.validMin = range.at(0).toDouble();
+                    rid.validMax = range.at(1).toDouble();
                     // TODO validate range according to datatype
                 }
             }
