@@ -1,9 +1,9 @@
 {
   "schema": "subdevice1.schema.json",
-  "id": "$TYPE_FERTILITY_SENSOR",
-  "name": "Fertility sensor",
+  "type": "$TYPE_FERTILITY_SENSOR",
+  "name": "Fertility",
+  "ui_name": "Fertility sensor",
   "restapi": "/sensors",
-  "type": "Fertility",
   "order": 100,
   "items": [
     "config/on",
