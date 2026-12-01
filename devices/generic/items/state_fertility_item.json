@@ -1,7 +1,7 @@
 {
   "schema": "resourceitem1.schema.json",
   "id": "state/fertility",
-  "datatype": "uint16",
+  "datatype": "UInt16",
   "access": "R",
   "public": true,
   "description": "Soil fertility / electrical conductivity in µS/cm."
