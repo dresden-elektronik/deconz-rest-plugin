@@ -32,6 +32,7 @@
     "$TYPE_DOOR_LOCK_CONTROLLER": "Door lock controller",
     "$TYPE_DOOR_LOCK_SENSOR": "ZHADoorLock",
     "$TYPE_EXTENDED_COLOR_LIGHT": "Extended color light",
+    "$TYPE_FERTILITY_SENSOR": "Fertility",
     "$TYPE_FIRE_SENSOR": "ZHAFire",
     "$TYPE_HUMIDITY_SENSOR": "ZHAHumidity",
     "$TYPE_LEVEL_CONTROL_SWITCH": "Level control switch",
