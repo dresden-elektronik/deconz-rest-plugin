@@ -1,0 +1,8 @@
+{
+  "schema": "resourceitem1.schema.json",
+  "id": "config/threshold_high",
+  "datatype": "Double",
+  "access": "RW",
+  "public": true,
+  "description": "High threshold of state/measured_value, same unit as state/measured_value."
+}
