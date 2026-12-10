@@ -1,0 +1,8 @@
+{
+  "schema": "resourceitem1.schema.json",
+  "id": "config/threshold_low",
+  "datatype": "Double",
+  "access": "RW",
+  "public": true,
+  "description": "Low threshold of state/measured_value, same unit as state/measured_value."
+}

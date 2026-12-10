@@ -1,0 +1,297 @@
+{
+  "schema": "devcap1.schema.json",
+  "uuid": "f2c6aeb8-cde8-46ef-8259-092eff0af6dc",
+  "manufacturername": "_TZE284_mxujdmxo",
+  "modelid": "TS0601",
+  "vendor": "Tuya",
+  "product": "Water level sensor (ME202WZ)",
+  "sleeper": false,
+  "status": "Gold",
+  "subdevices": [
+    {
+      "type": "$TYPE_LIQUID_LEVEL_SENSOR",
+      "restapi": "/sensors",
+      "uuid": [
+        "$address.ext",
+        "0x01",
+        "0xef00"
+      ],
+      "items": [
+        {
+          "name": "attr/id"
+        },
+        {
+          "name": "attr/lastannounced"
+        },
+        {
+          "name": "attr/lastseen"
+        },
+        {
+          "name": "attr/manufacturername"
+        },
+        {
+          "name": "attr/modelid"
+        },
+        {
+          "name": "attr/name"
+        },
+        {
+          "name": "attr/swversion",
+          "read": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0x0000",
+            "at": "0x0001"
+          },
+          "parse": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0x0000",
+            "at": "0x0001",
+            "script": "tuya_swversion.js"
+          }
+        },
+        {
+          "name": "attr/type"
+        },
+        {
+          "name": "attr/uniqueid"
+        },
+        {
+          "name": "cap/measured_value/max",
+          "static": 100
+        },
+        {
+          "name": "cap/measured_value/min",
+          "static": 0
+        },
+        {
+          "name": "cap/measured_value/quantity",
+          "static": "level"
+        },
+        {
+          "name": "cap/measured_value/substance",
+          "static": "water"
+        },
+        {
+          "name": "cap/measured_value/unit",
+          "static": "%"
+        },
+        {
+          "name": "config/depth_max",
+          "description": "Depth in mm when full, the device uses cm.",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 21,
+            "eval": "Item.val = Attr.val * 10;"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 21,
+            "dt": "0x2b",
+            "eval": "Math.round(Item.val / 10)"
+          }
+        },
+        {
+          "name": "config/on"
+        },
+        {
+          "name": "config/reachable"
+        },
+        {
+          "name": "config/threshold_high",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 7,
+            "eval": "Item.val = Attr.val;"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 7,
+            "dt": "0x2b",
+            "eval": "if (Item.val < 0 || Item.val > 100) { throw 'invalid threshold' } Math.round(Item.val)"
+          }
+        },
+        {
+          "name": "config/threshold_low",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 8,
+            "eval": "Item.val = Attr.val;"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 8,
+            "dt": "0x2b",
+            "eval": "if (Item.val < 0 || Item.val > 100) { throw 'invalid threshold' } Math.round(Item.val)"
+          }
+        },
+        {
+          "name": "state/depth",
+          "description": "Depth in mm, the device uses cm. Negative false readings are skipped.",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 2,
+            "eval": "if (Attr.val >= 0) { Item.val = Attr.val * 10; }"
+          }
+        },
+        {
+          "name": "state/lastupdated"
+        },
+        {
+          "name": "state/measured_value",
+          "description": "Level in %. The read queries all datapoints of the device.",
+          "refresh.interval": 1800,
+          "read": {
+            "fn": "tuya"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 22,
+            "eval": "Item.val = Attr.val;"
+          }
+        },
+        {
+          "name": "state/threshold_state",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 1,
+            "eval": "var v = {0: 'normal', 1: 'low', 2: 'high'}[Attr.val]; if (v) { Item.val = v; }"
+          }
+        },
+        {
+          "name": "state/voltage",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 5,
+            "eval": "Item.val = Math.round(Attr.val / 10);"
+          }
+        }
+      ]
+    },
+    {
+      "type": "$TYPE_ON_OFF_OUTPUT",
+      "restapi": "/lights",
+      "uuid": [
+        "$address.ext",
+        "0x01"
+      ],
+      "items": [
+        {
+          "name": "attr/id"
+        },
+        {
+          "name": "attr/lastannounced"
+        },
+        {
+          "name": "attr/lastseen"
+        },
+        {
+          "name": "attr/manufacturername"
+        },
+        {
+          "name": "attr/modelid"
+        },
+        {
+          "name": "attr/name"
+        },
+        {
+          "name": "attr/swversion",
+          "read": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0x0000",
+            "at": "0x0001"
+          },
+          "parse": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0x0000",
+            "at": "0x0001",
+            "script": "tuya_swversion.js"
+          }
+        },
+        {
+          "name": "attr/type"
+        },
+        {
+          "name": "attr/uniqueid"
+        },
+        {
+          "name": "config/devicemode",
+          "description": "Pump mode: 'supply' or 'drainage'.",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 101,
+            "eval": "if (Attr.val) { Item.val = 'supply'; } else { Item.val = 'drainage'; }"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 101,
+            "dt": "0x10",
+            "eval": "if (Item.val === 'supply') { true } else if (Item.val === 'drainage') { false } else { throw 'invalid devicemode' }"
+          }
+        },
+        {
+          "name": "config/mode",
+          "description": "Pump control: 'auto' switches the relay by the thresholds, 'manual' via state/on.",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 102,
+            "eval": "if (Attr.val) { Item.val = 'auto'; } else { Item.val = 'manual'; }"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 102,
+            "dt": "0x10",
+            "eval": "if (Item.val === 'auto') { true } else if (Item.val === 'manual') { false } else { throw 'invalid mode' }"
+          }
+        },
+        {
+          "name": "state/on",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 24,
+            "eval": "Item.val = Attr.val;"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 24,
+            "dt": "0x10",
+            "eval": "Item.val"
+          }
+        },
+        {
+          "name": "state/reachable"
+        }
+      ]
+    }
+  ]
+}
