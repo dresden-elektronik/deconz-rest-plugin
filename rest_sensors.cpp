@@ -1304,7 +1304,7 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                     {
                         const QVariantMap m = DDF_GetMetaKeyValues(sensor, item);
 
-                        if (m.contains(data.string))
+                        if (m.contains(data.string) || data.string.startsWith(QLatin1String("custom_")))
                         {
                             change.addTargetValue(rid.suffix, data.string);
                             rsub->addStateChange(change);
