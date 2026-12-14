@@ -770,6 +770,10 @@ static duk_ret_t DJS_GetItemVal(duk_context *ctx)
 
             duk_push_string(ctx, qPrintable(QString::number(item->toNumber())));
         }
+        else if (type == DataTypeReal)
+        {
+            duk_push_number(ctx, item->toVariant().toDouble());
+        }
         else
         {
             return duk_type_error(ctx, "unsupported ApiDataType");
