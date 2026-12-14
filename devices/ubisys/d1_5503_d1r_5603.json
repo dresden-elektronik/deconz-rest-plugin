@@ -195,7 +195,7 @@
             "at": "0x0001",
             "cl": "0xFC00",
             "ep": "0xE8",
-            "eval": "let m = ''; for (var i = 4; i < ZclFrame.payloadSize; i++) { m += ('00' + ZclFrame.at(i).toString(16)).slice(-2); } m = m.toUpperCase(); if ( m == '410800060007020600020800860208000500320800C602080005013206000B02080007060107030600020801860308000500320801C603080005013206010B03080007') { Item.val = 'momentary'; } else if ( m == '41040006000D0206000206010D030600020600030206000206010303060002') { Item.val = 'rocker'; } else { Item.val = 'custom_' + m; }",
+            "eval": "let m = ''; for (var i = (ZclFrame.cmd == 0x0A ? 3 : 4); i < ZclFrame.payloadSize; i++) { m += ('00' + ZclFrame.at(i).toString(16)).slice(-2); } m = m.toUpperCase(); if ( m == '410800060007020600020800860208000500320800C602080005013206000B02080007060107030600020801860308000500320801C603080005013206010B03080007') { Item.val = 'momentary'; } else if ( m == '41040006000D0206000206010D030600020600030206000206010303060002') { Item.val = 'rocker'; } else { Item.val = 'custom_' + m; }",
             "fn": "zcl:attr"
           },
           "write": {
