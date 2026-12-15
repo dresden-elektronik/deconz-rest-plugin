@@ -63,6 +63,7 @@
     "$MF_SIGNIFY",
     "$MF_SIGNIFY",
     "$MF_SIGNIFY",
+    "$MF_SIGNIFY",
     "$MF_SIGNIFY"
   ],
   "modelid": [
@@ -127,7 +128,8 @@
     "929003052501_01",
     "929003052501_02",
     "929003053301_01",
-    "929003053301_02"
+    "929003053301_02",
+    "929004297401"
   ],
   "vendor": "Philips",
   "product": "Hue white and color ambiance light",
