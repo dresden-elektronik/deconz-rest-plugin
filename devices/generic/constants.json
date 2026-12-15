@@ -50,6 +50,7 @@
     "$TYPE_RANGE_EXTENDER": "Range extender",
     "$TYPE_RELATIVE_ROTARY": "ZHARelativeRotary",
     "$TYPE_SMART_PLUG": "Smart plug",
+    "$TYPE_SOUND_LEVEL_SENSOR": "ZHASoundLevel",
     "$TYPE_SPECTRAL_SENSOR": "ZHASpectral",
     "$TYPE_SWITCH": "ZHASwitch",
     "$TYPE_TEMPERATURE_SENSOR": "ZHATemperature",

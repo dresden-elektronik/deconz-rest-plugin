@@ -1,0 +1,9 @@
+{
+  "schema": "resourceitem1.schema.json",
+  "id": "config/triggerdelay",
+  "datatype": "UInt16",
+  "access": "RW",
+  "public": true,
+  "default": 0,
+  "description": "Delay in seconds before triggering a state or condition change."
+}
