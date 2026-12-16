@@ -15,6 +15,11 @@
         "0x01",
         "0xef00"
       ],
+      "meta": {
+        "values": {
+          "config/mode": { "calibration": 0, "realtime": 1, "threshold": 2 }
+        }
+      },
       "items": [
         {
           "name": "attr/id"
@@ -224,7 +229,7 @@
         {
           "name": "state/measured_value",
           "description": "Measured sound level, reported according to config/devicemode",
-          "refresh.interval": 30,
+          "refresh.interval": 1800,
           "read": {
             "fn": "tuya"
           },

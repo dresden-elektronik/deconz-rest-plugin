@@ -7,7 +7,8 @@
   "order": 100,
   "uuid": [
     "$address.ext",
-    "0x01"
+    "0x01",
+    "0x0000"
   ],
   "items": [
     "config/on",
