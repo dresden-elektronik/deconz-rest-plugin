@@ -1,0 +1,12 @@
+{
+  "schema": "resourceitem1.schema.json",
+  "id": "config/depth_max",
+  "datatype": "UInt16",
+  "access": "RW",
+  "public": true,
+  "range": [
+    0,
+    10000
+  ],
+  "description": "Depth of the liquid in mm when the tank is full (100 %)."
+}
