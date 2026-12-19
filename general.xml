@@ -5828,8 +5828,8 @@
     <cluster id="0xfc00" name="Device Setup" mfcode="0x10f2">
       <description>Attributes and commands.</description>
       <server>
-        <attribute id="0x0000" name="Input configurations" type="array" default="0" access="r" required="m"></attribute>
-        <attribute id="0x0001" name="Input actions" type="array" default="0" access="r" required="m"></attribute>
+        <attribute id="0x0000" name="Input configurations" type="array" default="0" access="rw" required="m"></attribute>
+        <attribute id="0x0001" name="Input actions" type="array" default="0" access="rw" required="m"></attribute>
         <attribute id="0xFFFD" name="Cluster revision" type="u16" access="r" required="m"></attribute>
       </server>
       <client>

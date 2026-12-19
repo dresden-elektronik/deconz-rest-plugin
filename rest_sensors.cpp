@@ -8,6 +8,7 @@
  *
  */
 
+#include <QRegularExpression>
 #include <QString>
 #include <QTextCodec>
 #include <QTcpSocket>
@@ -1304,7 +1305,19 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                     {
                         const QVariantMap m = DDF_GetMetaKeyValues(sensor, item);
 
-                        if (m.contains(data.string))
+                        bool customValid = false;
+                        if (m.contains(QLatin1String("custom")) && data.string.startsWith(QLatin1String("custom_")))
+                        {
+                            const QString hex = data.string.mid(7).toUpper();
+                            static const QRegularExpression reHex(QLatin1String("^([0-9A-F]{2})+$"));
+                            if (reHex.match(hex).hasMatch())
+                            {
+                                data.string = QLatin1String("custom_") + hex;
+                                customValid = true;
+                            }
+                        }
+
+                        if (m.contains(data.string) || customValid)
                         {
                             change.addTargetValue(rid.suffix, data.string);
                             rsub->addStateChange(change);
