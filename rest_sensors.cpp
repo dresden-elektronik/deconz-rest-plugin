@@ -1146,15 +1146,12 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                             updated = true;
                         }
                     }
-                    else if (sensor->modelId() == QLatin1String("3RSM0347Z")) // Third Reality Smart Soil Moisture Sensor Gen2
+                    else if (devManaged && rsub && DA_GetWriteFunction(ddfItem.writeParameters))
                     {
                         // Device handles the offset internally.
-                        if (devManaged && rsub)
-                        {
-                            change.addTargetValue(rid.suffix, data.integer * 10);
-                            rsub->addStateChange(change);
-                            updated = true;
-                        }
+                        change.addTargetValue(rid.suffix, val.toInt());
+                        rsub->addStateChange(change);
+                        updated = true;
                     }
                     else
                     {
