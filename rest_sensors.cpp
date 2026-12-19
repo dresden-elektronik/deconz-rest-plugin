@@ -1146,6 +1146,13 @@ int DeRestPluginPrivate::changeSensorConfig(const ApiRequest &req, ApiResponse &
                             updated = true;
                         }
                     }
+                    else if (devManaged && rsub && DA_GetWriteFunction(ddfItem.writeParameters))
+                    {
+                        // Device handles the offset internally.
+                        change.addTargetValue(rid.suffix, val.toInt());
+                        rsub->addStateChange(change);
+                        updated = true;
+                    }
                     else
                     {
                         offsetUpdated = true;   // Consider offset only for temperature, humidity, and pressure cluster
