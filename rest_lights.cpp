@@ -21,6 +21,7 @@
 #include "colorspace.h"
 #include "product_match.h"
 #include "tuya.h"
+#include "utils/utils.h"
 
 #define COLOR_CAPABILITIES_HS 0x01
 #define COLOR_CAPABILITIES_ENHANCED_HS 0x02
@@ -2425,6 +2426,30 @@ int DeRestPluginPrivate::setLightConfig(const ApiRequest &req, ApiResponse &rsp)
                         lightNode->setValue(RConfigSpeed, speed);
                         DB_StoreSubDeviceItem(lightNode, item);
                     }
+                }
+            }
+        }
+        else if (value.type() != QVariant::Map)
+        {
+            // generic public config item with a DDF write function, e.g. config/devicemode
+            ResourceItemDescriptor rid;
+            ResourceItem *item = nullptr;
+            if (getResourceItemDescriptor(QString("config/%1").arg(key), rid))
+            {
+                item = lightNode->item(rid.suffix);
+            }
+
+            if (item && item->isPublic() && item->descriptor().access != ResourceItemDescriptor::Access::ReadOnly &&
+                DA_GetWriteFunction(DDF_GetItem(item).writeParameters))
+            {
+                paramOk = true;
+                const RestData data = verifyRestData(rid, value);
+                ResourceItem copy(item->descriptor());
+
+                if (data.valid && copy.setValue(value))
+                {
+                    valueOk = true;
+                    change.addTargetValue(rid.suffix, copy.toVariant());
                 }
             }
         }

@@ -132,11 +132,11 @@
             "fn": "zcl:attr"
           },
           "parse": {
+            "at": "0x0001",
             "cl": "0xFC00",
-            "cmd": "0x01",
             "ep": "0xE8",
-            "eval": "let m = ''; for (var i = 4; i < ZclFrame.payloadSize; i++) { m += ('00' + ZclFrame.at(i).toString(16)).slice(-2); } m = m.toUpperCase(); if ( m == '41020006000D0206000206010D03060002') { Item.val = 'momentary'; } else if ( m == '41020006000D0206000206000302060002') { Item.val = 'rocker'; } else { Item.val = 'custom_' + m; }",
-            "fn": "zcl:cmd"
+            "eval": "let m = ''; for (var i = (ZclFrame.cmd == 0x0A ? 3 : 4); i < ZclFrame.payloadSize; i++) { m += ('00' + ZclFrame.at(i).toString(16)).slice(-2); } m = m.toUpperCase(); if ( m == '41020006000D0206000206010D03060002') { Item.val = 'momentary'; } else if ( m == '41020006000D0206000206000302060002') { Item.val = 'rocker'; } else { Item.val = 'custom_' + m; }",
+            "fn": "zcl:attr"
           },
           "write": {
             "fn": "zcl:cmd",
@@ -157,7 +157,7 @@
               "Rocker mode"
             ],
             [
-              "\"custom_010048....\"",
+              "\"custom_41....\"",
               "Custom mode"
             ]
           ]
