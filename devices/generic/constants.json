@@ -36,6 +36,7 @@
     "$TYPE_HUMIDITY_SENSOR": "ZHAHumidity",
     "$TYPE_LEVEL_CONTROL_SWITCH": "Level control switch",
     "$TYPE_LIGHT_LEVEL_SENSOR": "ZHALightLevel",
+    "$TYPE_LIQUID_LEVEL_SENSOR": "ZHALiquidLevel",
     "$TYPE_MOISTURE_SENSOR": "ZHAMoisture",
     "$TYPE_ON_OFF_LIGHT": "On/Off light",
     "$TYPE_ON_OFF_LIGHT_SWITCH": "On/Off light switch",

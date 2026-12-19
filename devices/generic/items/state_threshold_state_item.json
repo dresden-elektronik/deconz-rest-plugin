@@ -1,0 +1,22 @@
+{
+  "schema": "resourceitem1.schema.json",
+  "id": "state/threshold_state",
+  "datatype": "String",
+  "access": "R",
+  "public": true,
+  "description": "State of state/measured_value relative to config/threshold_low and config/threshold_high.",
+  "values": [
+    [
+      "low",
+      "below config/threshold_low"
+    ],
+    [
+      "normal",
+      "between the thresholds"
+    ],
+    [
+      "high",
+      "above config/threshold_high"
+    ]
+  ]
+}
