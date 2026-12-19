@@ -88,7 +88,7 @@
           "refresh.interval": 7260
         },
         {
-          "name": "config/watering/duration",
+          "name": "config/watering_duration",
           "parse": {
             "fn": "zcl:attr",
             "ep": 1,
@@ -112,7 +112,7 @@
           }
         },
         {
-          "name": "config/watering/interval",
+          "name": "config/watering_interval",
           "parse": {
             "fn": "zcl:attr",
             "ep": 1,

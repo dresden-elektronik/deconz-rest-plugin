@@ -1,6 +1,6 @@
 {
   "schema": "resourceitem1.schema.json",
-  "id": "config/watering/duration",
+  "id": "config/watering_duration",
   "datatype": "UInt16",
   "access": "RW",
   "public": true,

@@ -1,6 +1,6 @@
 {
   "schema": "resourceitem1.schema.json",
-  "id": "config/watering/interval",
+  "id": "config/watering_interval",
   "datatype": "UInt8",
   "access": "RW",
   "public": true,
