@@ -326,7 +326,7 @@
           <attribute id="0x0002" name="Hue Unknown 1" type="u32" mfcode="0x100b" access="r" required="o"></attribute>
           <attribute id="0x0003" name="Hue Unknown 1" type="u32" mfcode="0x100b" access="r" required="o"></attribute>
           <attribute id="0x0020" name="Hue Unknown 20" type="cstring" mfcode="0x100b" access="r" required="o"></attribute>
-          <attribute id="0x0021" name="Hue Unknown 21" type="u32" mfcode="0x100b" access="r" required="o" showas="hex"></attribute>
+          <attribute id="0x0021" name="Connected to power since" type="u32" mfcode="0x100b" access="r" required="o"></attribute>
           <attribute id="0x0030" name="Sensitivity" description="Hue motion sensor related SML001" type="enum8" default="0" access="rw" required="o" mfcode="0x100b">
             <value name="default" value="0"></value>
             <value name="high" value="1"></value>
