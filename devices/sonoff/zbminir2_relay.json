@@ -1,0 +1,250 @@
+{
+  "schema": "devcap1.schema.json",
+  "uuid": "ee2870ec-a375-449b-8592-fdbcb7b8a383",
+  "manufacturername": [
+    "SONOFF",
+    "SONOFF"
+  ],
+  "modelid": [
+    "ZBMINIR2",
+    "MINI-ZBD"
+  ],
+  "vendor": "Sonoff",
+  "product": "Mini Extreme Relay (ZBMINIR2/MINI-ZBD)",
+  "sleeper": false,
+  "status": "Gold",
+  "subdevices": [
+    {
+      "type": "$TYPE_ON_OFF_OUTPUT",
+      "restapi": "/lights",
+      "uuid": [
+        "$address.ext",
+        "0x01"
+      ],
+      "items": [
+        {
+          "name": "attr/id"
+        },
+        {
+          "name": "attr/lastannounced"
+        },
+        {
+          "name": "attr/lastseen"
+        },
+        {
+          "name": "attr/manufacturername"
+        },
+        {
+          "name": "attr/modelid"
+        },
+        {
+          "name": "attr/name"
+        },
+        {
+          "name": "attr/swversion"
+        },
+        {
+          "name": "attr/type"
+        },
+        {
+          "name": "attr/uniqueid"
+        },
+        {
+          "name": "config/clickmode",
+          "description": "Detached relay mode. 'decoupled' keeps the relay as is when the external switch is used, the switch only sends button events.",
+          "read": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0017"
+          },
+          "parse": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0017",
+            "eval": "Item.val = Attr.val ? 'decoupled' : 'coupled'"
+          },
+          "write": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0017",
+            "dt": "0x10",
+            "eval": "if (Item.val === 'coupled') { false } else if (Item.val === 'decoupled') { true } else { throw 'invalid clickmode' }"
+          },
+          "values": [
+            [
+              "\"coupled\"",
+              "External switch controls the relay"
+            ],
+            [
+              "\"decoupled\"",
+              "Detached relay, external switch only sends button events"
+            ]
+          ],
+          "refresh.interval": 3600
+        },
+        {
+          "name": "config/devicemode",
+          "description": "Type of the external switch: 'toggle' (edge trigger), 'momentary' (pulse trigger), 'state' (following on) or 'state_inverted' (following off).",
+          "read": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0016"
+          },
+          "parse": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0016",
+            "eval": "var v = {0: 'toggle', 1: 'momentary', 2: 'state_inverted', 130: 'state'}[Attr.val]; if (v) { Item.val = v; }"
+          },
+          "write": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0016",
+            "dt": "0x20",
+            "eval": "var v = {toggle: 0, momentary: 1, state_inverted: 2, state: 130}[Item.val]; if (typeof v !== 'number') { throw 'invalid devicemode'; } v"
+          },
+          "values": [
+            [
+              "\"toggle\"",
+              "Edge trigger, every change of the switch toggles the relay"
+            ],
+            [
+              "\"momentary\"",
+              "Pulse trigger, push button"
+            ],
+            [
+              "\"state\"",
+              "Following (on), relay follows the switch state"
+            ],
+            [
+              "\"state_inverted\"",
+              "Following (off), relay follows the inverted switch state"
+            ]
+          ],
+          "refresh.interval": 3600
+        },
+        {
+          "name": "config/ledindication",
+          "description": "Network indicator LED.",
+          "read": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0001"
+          },
+          "parse": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0001",
+            "eval": "Item.val = Attr.val"
+          },
+          "write": {
+            "fn": "zcl:attr",
+            "ep": 1,
+            "cl": "0xFC11",
+            "at": "0x0001",
+            "dt": "0x10",
+            "eval": "Item.val"
+          },
+          "default": true,
+          "refresh.interval": 3600
+        },
+        {
+          "name": "config/on/startup"
+        },
+        {
+          "name": "state/on"
+        },
+        {
+          "name": "state/reachable"
+        }
+      ]
+    },
+    {
+      "type": "$TYPE_SWITCH",
+      "restapi": "/sensors",
+      "uuid": [
+        "$address.ext",
+        "0x01",
+        "0x0006"
+      ],
+      "items": [
+        {
+          "name": "attr/id"
+        },
+        {
+          "name": "attr/lastannounced"
+        },
+        {
+          "name": "attr/lastseen"
+        },
+        {
+          "name": "attr/manufacturername"
+        },
+        {
+          "name": "attr/modelid"
+        },
+        {
+          "name": "attr/name"
+        },
+        {
+          "name": "attr/swversion"
+        },
+        {
+          "name": "attr/type"
+        },
+        {
+          "name": "attr/uniqueid"
+        },
+        {
+          "name": "config/on"
+        },
+        {
+          "name": "config/reachable"
+        },
+        {
+          "name": "state/buttonevent",
+          "parse": {
+            "fn": "zcl:cluster",
+            "ep": 1,
+            "cl": [
+              "0x0006",
+              "0xFC11"
+            ],
+            "script": "zbminir2_buttonevent.js"
+          }
+        },
+        {
+          "name": "state/lastupdated"
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "bind": "unicast",
+      "src.ep": 1,
+      "cl": "0x0006",
+      "report": [
+        {
+          "at": "0x0000",
+          "dt": "0x10",
+          "min": 1,
+          "max": 1800
+        }
+      ]
+    },
+    {
+      "bind": "unicast",
+      "src.ep": 1,
+      "cl": "0xFC11"
+    }
+  ]
+}
