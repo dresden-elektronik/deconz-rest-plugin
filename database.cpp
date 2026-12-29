@@ -112,6 +112,25 @@ static QString dbEscapeString(const QString &str)
     return result;
 }
 
+// Quote escaping only. User parameters are stored as received, including
+// tabs and newlines, so a main build reads the same values back.
+static QString dbEscapeSqlLiteral(const QString &str)
+{
+    QString result;
+    result.reserve(str.size());
+
+    for (const QChar &ch : str)
+    {
+        result.push_back(ch);
+        if (ch == QLatin1Char('\''))
+        {
+            result.push_back(ch);
+        }
+    }
+
+    return result;
+}
+
 #ifdef DECONZ_DEBUG_BUILD
 static void DB_UpdateHook(void *user, int op, char const *dbName, char const *tableName, sqlite3_int64 rowid)
 {
@@ -835,7 +854,7 @@ void DeRestPluginPrivate::storeSourceRoute(const deCONZ::SourceRoute &sourceRout
 
     QString sql = QString("INSERT INTO source_routes (uuid,dest_device_id,route_order,hops,timestamp)"
                           " SELECT '%1', (SELECT id FROM devices WHERE mac = '%2'), %3, %4, strftime('%s','now');")
-                          .arg(sourceRoute.uuid())
+                          .arg(dbEscapeString(sourceRoute.uuid()))
                           .arg(generateUniqueId(sourceRoute.hops().back().ext(), 0, 0))
                           .arg(sourceRoute.order())
                           .arg(sourceRoute.hops().size());
@@ -844,7 +863,7 @@ void DeRestPluginPrivate::storeSourceRoute(const deCONZ::SourceRoute &sourceRout
     {
         sql += QString("INSERT INTO source_route_hops (source_route_uuid, hop_device_id, hop)"
                        " SELECT '%1', (SELECT id FROM devices WHERE mac = '%2'), %3;")
-                .arg(sourceRoute.uuid())
+                .arg(dbEscapeString(sourceRoute.uuid()))
                 .arg(generateUniqueId(sourceRoute.hops().at(i).ext(), 0, 0))
                 .arg(i);
     }
@@ -877,7 +896,7 @@ void DeRestPluginPrivate::deleteSourceRoute(const QString &uuid)
     }
 
     char *errmsg = nullptr;
-    const auto sql = QString("DELETE FROM source_routes WHERE uuid = '%1'").arg(uuid);
+    const auto sql = QString("DELETE FROM source_routes WHERE uuid = '%1'").arg(dbEscapeString(uuid));
     int rc = sqlite3_exec(db, sql.toUtf8().constData(), NULL, NULL, &errmsg);
 
     if (rc != SQLITE_OK)
@@ -952,7 +971,7 @@ void DeRestPluginPrivate::restoreSourceRoutes()
     for (auto &sr : sourceRoutes)
     {
         std::vector<deCONZ::Address> hops;
-        const auto sql = QString("SELECT mac, hop FROM source_route_hops INNER JOIN devices WHERE hop_device_id = devices.id AND source_route_uuid = '%1';").arg(sr.uuid());
+        const auto sql = QString("SELECT mac, hop FROM source_route_hops INNER JOIN devices WHERE hop_device_id = devices.id AND source_route_uuid = '%1';").arg(dbEscapeString(sr.uuid()));
 
         rc = sqlite3_exec(db, qPrintable(sql), loadHopsCallback, &hops, &errmsg);
 
@@ -4898,11 +4917,11 @@ void DeRestPluginPrivate::saveApiKey(QString apikey)
             DBG_Assert(i->lastUseDate.timeSpec() == Qt::UTC);
 
             QString sql = QString(QLatin1String("REPLACE INTO auth (apikey, devicetype, createdate, lastusedate, useragent) VALUES ('%1', '%2', '%3', '%4', '%5')"))
-                    .arg(i->apikey)
-                    .arg(i->devicetype)
+                    .arg(dbEscapeString(i->apikey))
+                    .arg(dbEscapeString(i->devicetype))
                     .arg(i->createDate.toString("yyyy-MM-ddTHH:mm:ss"))
                     .arg(i->lastUseDate.toString("yyyy-MM-ddTHH:mm:ss"))
-                    .arg(i->useragent);
+                    .arg(dbEscapeString(i->useragent));
 
             DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
             errmsg = NULL;
@@ -5008,7 +5027,7 @@ void DeRestPluginPrivate::saveDb()
             if (i->state == ApiAuth::StateDeleted)
             {
                 // delete group from db (if exist)
-                QString sql = QString(QLatin1String("DELETE FROM auth WHERE apikey='%1'")).arg(i->apikey);
+                QString sql = QString(QLatin1String("DELETE FROM auth WHERE apikey='%1'")).arg(dbEscapeString(i->apikey));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5029,11 +5048,11 @@ void DeRestPluginPrivate::saveDb()
                 DBG_Assert(i->lastUseDate.timeSpec() == Qt::UTC);
 
                 QString sql = QString(QLatin1String("REPLACE INTO auth (apikey, devicetype, createdate, lastusedate, useragent) VALUES ('%1', '%2', '%3', '%4', '%5')"))
-                        .arg(i->apikey)
-                        .arg(i->devicetype)
+                        .arg(dbEscapeString(i->apikey))
+                        .arg(dbEscapeString(i->devicetype))
                         .arg(i->createDate.toString("yyyy-MM-ddTHH:mm:ss"))
                         .arg(i->lastUseDate.toString("yyyy-MM-ddTHH:mm:ss"))
-                        .arg(i->useragent);
+                        .arg(dbEscapeString(i->useragent));
 
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
@@ -5114,8 +5133,8 @@ void DeRestPluginPrivate::saveDb()
                 QString sql = QString(QLatin1String(
                                           "UPDATE config2 SET value = '%2' WHERE key = '%1';"
                                           "INSERT INTO config2 (key, value) SELECT '%1', '%2' WHERE (SELECT changes() = 0);"))
-                        .arg(i.key())
-                        .arg(i.value().toString());
+                        .arg(dbEscapeString(i.key()))
+                        .arg(dbEscapeString(i.value().toString()));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5146,8 +5165,8 @@ void DeRestPluginPrivate::saveDb()
             if (i->canConvert(QVariant::String))
             {
                 QString sql = QString(QLatin1String("REPLACE INTO userparameter (key, value) VALUES ('%1', '%2')"))
-                        .arg(i.key())
-                        .arg(i.value().toString());
+                        .arg(dbEscapeSqlLiteral(i.key()))
+                        .arg(dbEscapeSqlLiteral(i.value().toString()));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5169,7 +5188,7 @@ void DeRestPluginPrivate::saveDb()
             QString key = gwUserParameterToDelete.back();
 
             // delete parameter from db (if exist)
-            QString sql = QString(QLatin1String("DELETE FROM userparameter WHERE key='%1'")).arg(key);
+            QString sql = QString(QLatin1String("DELETE FROM userparameter WHERE key='%1'")).arg(dbEscapeSqlLiteral(key));
             gwUserParameterToDelete.pop_back();
 
             DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
@@ -5209,7 +5228,7 @@ void DeRestPluginPrivate::saveDb()
             if (!gw->pairingEnabled())
             {
                 // delete gateways from db (if exist)
-                QString sql = QString(QLatin1String("DELETE FROM gateways WHERE uuid='%1'")).arg(gw->uuid());
+                QString sql = QString(QLatin1String("DELETE FROM gateways WHERE uuid='%1'")).arg(dbEscapeString(gw->uuid()));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5242,13 +5261,13 @@ void DeRestPluginPrivate::saveDb()
                 }
 
                 QString sql = QString(QLatin1String("REPLACE INTO gateways (uuid, name, ip, port, pairing, apikey, cgroups) VALUES ('%1', '%2', '%3', '%4', '%5', '%6', '%7')"))
-                        .arg(gw->uuid())
-                        .arg(gw->name())
-                        .arg(gw->address().toString())
+                        .arg(dbEscapeString(gw->uuid()))
+                        .arg(dbEscapeString(gw->name()))
+                        .arg(dbEscapeString(gw->address().toString()))
                         .arg(gw->port())
                         .arg((gw->pairingEnabled() ? '1' : '0'))
-                        .arg(gw->apiKey())
-                        .arg(qPrintable(cgroups));
+                        .arg(dbEscapeString(gw->apiKey()))
+                        .arg(dbEscapeString(cgroups));
 
                 DBG_Printf(DBG_INFO_L2, "sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5286,7 +5305,7 @@ void DeRestPluginPrivate::saveDb()
             if (i->state() == LightNode::StateDeleted)
             {
                 // delete LightNode from db (if exist)
-                QString sql = QString("DELETE FROM nodes WHERE mac='%1'").arg(i->uniqueId());
+                QString sql = QString("DELETE FROM nodes WHERE mac='%1'").arg(dbEscapeString(i->uniqueId()));
                 sql.append(QString("; DELETE FROM devices WHERE mac = '%1'").arg(generateUniqueId(i->address().ext(), 0, 0)));
 
                 errmsg = NULL;
@@ -5330,13 +5349,13 @@ void DeRestPluginPrivate::saveDb()
             QString sql = QString(QLatin1String("REPLACE INTO nodes (id, state, mac, name, groups, endpoint, modelid, manufacturername, swbuildid, ritems) VALUES ('%1', '%2', '%3', '%4', '%5', '%6', '%7', '%8', '%9', '%10')"))
                     .arg(i->id())
                     .arg(lightState)
-                    .arg(i->uniqueId().toLower())
+                    .arg(dbEscapeString(i->uniqueId().toLower()))
                     .arg(dbEscapeString(i->name()))
                     .arg(groupIds.join(","))
                     .arg(i->haEndpoint().endpoint())
-                    .arg(i->modelId())
-                    .arg(i->manufacturer())
-                    .arg(i->swBuildId())
+                    .arg(dbEscapeString(i->modelId()))
+                    .arg(dbEscapeString(i->manufacturer()))
+                    .arg(dbEscapeString(i->swBuildId()))
                     .arg(ritems);
 
             DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
@@ -5367,7 +5386,7 @@ void DeRestPluginPrivate::saveDb()
             if (deleteUpperCase)
             {
                 // delete old LightNode with upper case unique id from db (if exist)
-                sql = QString("DELETE FROM nodes WHERE mac='%1'").arg(i->uniqueId().toUpper());
+                sql = QString("DELETE FROM nodes WHERE mac='%1'").arg(dbEscapeString(i->uniqueId().toUpper()));
             }
 
             errmsg = NULL;
@@ -5450,13 +5469,13 @@ void DeRestPluginPrivate::saveDb()
                     .arg(gid)
                     .arg(dbEscapeString(i->name()))
                     .arg(grpState)
-                    .arg(i->midsToString())
-                    .arg(i->dmToString())
-                    .arg(i->lightsequenceToString())
+                    .arg(dbEscapeString(i->midsToString()))
+                    .arg(dbEscapeString(i->dmToString()))
+                    .arg(dbEscapeString(i->lightsequenceToString()))
                     .arg(hidden)
-                    .arg(gtype)
-                    .arg(gclass)
-                    .arg(uniqueid);
+                    .arg(dbEscapeString(gtype))
+                    .arg(dbEscapeString(gclass))
+                    .arg(dbEscapeString(uniqueid));
 
             DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
             errmsg = NULL;
@@ -5500,7 +5519,7 @@ void DeRestPluginPrivate::saveDb()
                             .arg(sid)
                             .arg(dbEscapeString(si->name))
                             .arg(si->transitiontime())
-                            .arg(lights);
+                            .arg(dbEscapeString(lights));
                     }
                     DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                     errmsg = NULL;
@@ -5541,7 +5560,7 @@ void DeRestPluginPrivate::saveDb()
             if (i->state() == Rule::StateDeleted)
             {
                 // delete rule from db (if exist)
-                QString sql = QString(QLatin1String("DELETE FROM rules WHERE rid='%1'")).arg(rid);
+                QString sql = QString(QLatin1String("DELETE FROM rules WHERE rid='%1'")).arg(dbEscapeString(rid));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5573,16 +5592,16 @@ void DeRestPluginPrivate::saveDb()
             }
 
             QString sql = QLatin1String("REPLACE INTO rules (rid, name, created, etag, lasttriggered, owner, status, timestriggered, actions, conditions, periodic) VALUES ('") +
-                    rid + QLatin1String("','") +
-                    i->name() + QLatin1String("','") +
-                    i->creationtime() + QLatin1String("','") +
-                    i->etag + QLatin1String("','") +
-                    lastTriggered + QLatin1String("','") +
-                    i->owner() + QLatin1String("','") +
-                    i->status() + QLatin1String("','") +
+                    dbEscapeString(rid) + QLatin1String("','") +
+                    dbEscapeString(i->name()) + QLatin1String("','") +
+                    dbEscapeString(i->creationtime()) + QLatin1String("','") +
+                    dbEscapeString(i->etag) + QLatin1String("','") +
+                    dbEscapeString(lastTriggered) + QLatin1String("','") +
+                    dbEscapeString(i->owner()) + QLatin1String("','") +
+                    dbEscapeString(i->status()) + QLatin1String("','") +
                     QString::number(i->timesTriggered()) + QLatin1String("','") +
-                    actionsJSON + QLatin1String("','") +
-                    conditionsJSON + QLatin1String("','") +
+                    dbEscapeString(actionsJSON) + QLatin1String("','") +
+                    dbEscapeString(conditionsJSON) + QLatin1String("','") +
                     QString::number(i->triggerPeriodic()) + QLatin1String("')");
 
 
@@ -5619,8 +5638,8 @@ void DeRestPluginPrivate::saveDb()
             {
                 QString json = Json::serialize(rl.data);
                 QString sql = QString(QLatin1String("REPLACE INTO resourcelinks (id, json) VALUES ('%1', '%2')"))
-                        .arg(rl.id)
-                        .arg(json);
+                        .arg(dbEscapeString(rl.id))
+                        .arg(dbEscapeString(json));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5637,7 +5656,7 @@ void DeRestPluginPrivate::saveDb()
             }
             else if (rl.state == Resourcelinks::StateDeleted)
             {
-                QString sql = QString(QLatin1String("DELETE FROM resourcelinks WHERE id='%1'")).arg(rl.id);
+                QString sql = QString(QLatin1String("DELETE FROM resourcelinks WHERE id='%1'")).arg(dbEscapeString(rl.id));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5668,8 +5687,8 @@ void DeRestPluginPrivate::saveDb()
             if (i->state ==Schedule::StateNormal)
             {
                 QString sql = QString(QLatin1String("REPLACE INTO schedules (id, json) VALUES ('%1', '%2')"))
-                        .arg(i->id)
-                        .arg(i->jsonString);
+                        .arg(dbEscapeString(i->id))
+                        .arg(dbEscapeString(i->jsonString));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5686,7 +5705,7 @@ void DeRestPluginPrivate::saveDb()
             }
             else if (i->state == Schedule::StateDeleted)
             {
-                QString sql = QString(QLatin1String("DELETE FROM schedules WHERE id='%1'")).arg(i->id);
+                QString sql = QString(QLatin1String("DELETE FROM schedules WHERE id='%1'")).arg(dbEscapeString(i->id));
 
                 DBG_Printf(DBG_INFO_L2, "DB sql exec %s\n", qPrintable(sql));
                 errmsg = NULL;
@@ -5729,7 +5748,7 @@ void DeRestPluginPrivate::saveDb()
             if (i->deletedState() == Sensor::StateDeleted)
             {
                 // delete sensor from db (if exist)
-                QString sql = QString("DELETE FROM sensors WHERE uniqueid='%1'").arg(i->uniqueId());
+                QString sql = QString("DELETE FROM sensors WHERE uniqueid='%1'").arg(dbEscapeString(i->uniqueId()));
                 sql.append(QString("; DELETE FROM devices WHERE mac = '%1'").arg(generateUniqueId(i->address().ext(), 0, 0)));
 
                 errmsg = NULL;
@@ -5774,14 +5793,14 @@ void DeRestPluginPrivate::saveDb()
             QString sql = QString(QLatin1String("REPLACE INTO sensors (sid, name, type, modelid, manufacturername, uniqueid, swversion, state, config, fingerprint, deletedState, mode, lastseen, lastannounced) VALUES ('%1', '%2', '%3', '%4', '%5', '%6', '%7', '%8', '%9', '%10', '%11', '%12', '%13', '%14')"))
                     .arg(i->id())
                     .arg(dbEscapeString(i->name()))
-                    .arg(i->type())
-                    .arg(i->modelId())
-                    .arg(i->manufacturer())
-                    .arg(i->uniqueId())
-                    .arg(i->swVersion())
-                    .arg(stateJSON)
-                    .arg(configJSON)
-                    .arg(fingerPrintJSON)
+                    .arg(dbEscapeString(i->type()))
+                    .arg(dbEscapeString(i->modelId()))
+                    .arg(dbEscapeString(i->manufacturer()))
+                    .arg(dbEscapeString(i->uniqueId()))
+                    .arg(dbEscapeString(i->swVersion()))
+                    .arg(dbEscapeString(stateJSON))
+                    .arg(dbEscapeString(configJSON))
+                    .arg(dbEscapeString(fingerPrintJSON))
                     .arg(deletedState)
                     .arg(QString::number(i->mode()))
                     .arg(i->lastSeen())
@@ -6038,7 +6057,7 @@ void DeRestPluginPrivate::deleteDeviceDb(const QString &uniqueId)
     char *errmsg = nullptr;
 
     {
-        QString sql = QString("DELETE FROM devices WHERE mac = '%1'").arg(uniqueId);
+        QString sql = QString("DELETE FROM devices WHERE mac = '%1'").arg(dbEscapeString(uniqueId));
         rc = sqlite3_exec(db, sql.toUtf8().constData(), NULL, NULL, &errmsg);
 
         if (rc != SQLITE_OK)
@@ -6052,7 +6071,7 @@ void DeRestPluginPrivate::deleteDeviceDb(const QString &uniqueId)
     }
 
     {
-        QString sql = QString("DELETE FROM sensors WHERE uniqueid LIKE '%1%%'").arg(uniqueId);
+        QString sql = QString("DELETE FROM sensors WHERE uniqueid LIKE '%1%%'").arg(dbEscapeString(uniqueId));
         rc = sqlite3_exec(db, sql.toUtf8().constData(), NULL, NULL, &errmsg);
 
         if (rc != SQLITE_OK)
@@ -6066,7 +6085,7 @@ void DeRestPluginPrivate::deleteDeviceDb(const QString &uniqueId)
     }
 
     {
-        QString sql = QString("DELETE FROM nodes WHERE mac LIKE '%1%%'").arg(uniqueId);
+        QString sql = QString("DELETE FROM nodes WHERE mac LIKE '%1%%'").arg(dbEscapeString(uniqueId));
         rc = sqlite3_exec(db, sql.toUtf8().constData(), NULL, NULL, &errmsg);
 
         if (rc != SQLITE_OK)
@@ -6202,7 +6221,7 @@ void DeRestPluginPrivate::updateZigBeeConfigDb()
     }
 
     {
-        QString sql = QString(QLatin1String("INSERT INTO zbconf (conf) VALUES ('%1')")).arg(curConf);
+        QString sql = QString(QLatin1String("INSERT INTO zbconf (conf) VALUES ('%1')")).arg(dbEscapeString(curConf));
 
         DBG_Printf(DBG_INFO_L2, "sql exec %s\n", qPrintable(sql));
         char * errmsg = NULL;

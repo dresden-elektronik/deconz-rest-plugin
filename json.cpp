@@ -14,6 +14,9 @@
 #include "json.h"
 #include <QLocale>
 
+static thread_local int jsonParseDepth = 0;
+static const int jsonParseMaxDepth = 32;
+
 static QString sanitizeString(QString str)
 {
 	str.replace(QLatin1String("\\"), QLatin1String("\\\\"));
@@ -62,6 +65,7 @@ QVariant Json::parse(const QString &json, bool &success)
 		QString data = json;
 		//We'll start from index 0
 		int index = 0;
+		jsonParseDepth = 0;
 
 		//Parse the first value
 		QVariant value = Json::parseValue(data, index, success);
@@ -205,6 +209,12 @@ QVariant Json::parseValue(const QString &json, int &index, bool &success)
 {
 	//Determine what kind of data we should parse by
 	//checking out the upcoming token
+	if (jsonParseDepth > jsonParseMaxDepth)
+	{
+		success = false;
+		return QVariant();
+	}
+
 	switch(Json::lookAhead(json, index))
 	{
 		case JsonTokenString:
@@ -240,6 +250,13 @@ QVariant Json::parseObject(const QString &json, int &index, bool &success)
 {
 	QVariantMap map;
 	int token;
+	jsonParseDepth++;
+	if (jsonParseDepth > jsonParseMaxDepth)
+	{
+		success = false;
+		jsonParseDepth--;
+		return QVariantMap();
+	}
 
 	//Get rid of the whitespace and increment index
 	Json::nextToken(json, index);
@@ -254,6 +271,7 @@ QVariant Json::parseObject(const QString &json, int &index, bool &success)
 		if(token == JsonTokenNone)
 		{
 			 success = false;
+			 jsonParseDepth--;
 			 return QVariantMap();
 		}
 		else if(token == JsonTokenComma)
@@ -263,6 +281,7 @@ QVariant Json::parseObject(const QString &json, int &index, bool &success)
 		else if(token == JsonTokenCurlyClose)
 		{
 			Json::nextToken(json, index);
+			jsonParseDepth--;
 			return map;
 		}
 		else
@@ -272,6 +291,7 @@ QVariant Json::parseObject(const QString &json, int &index, bool &success)
 
 			if(!success)
 			{
+				jsonParseDepth--;
 				return QVariantMap();
 			}
 
@@ -283,6 +303,7 @@ QVariant Json::parseObject(const QString &json, int &index, bool &success)
 			if(token != JsonTokenColon)
 			{
 				success = false;
+				jsonParseDepth--;
 				return QVariant(QVariantMap());
 			}
 
@@ -291,6 +312,7 @@ QVariant Json::parseObject(const QString &json, int &index, bool &success)
 
 			if(!success)
 			{
+				jsonParseDepth--;
 				return QVariantMap();
 			}
 
@@ -309,6 +331,13 @@ QVariant Json::parseObject(const QString &json, int &index, bool &success)
 QVariant Json::parseArray(const QString &json, int &index, bool &success)
 {
 	QVariantList list;
+	jsonParseDepth++;
+	if (jsonParseDepth > jsonParseMaxDepth)
+	{
+		success = false;
+		jsonParseDepth--;
+		return QVariantList();
+	}
 
 	Json::nextToken(json, index);
 
@@ -320,6 +349,7 @@ QVariant Json::parseArray(const QString &json, int &index, bool &success)
 		if(token == JsonTokenNone)
 		{
 			success = false;
+			jsonParseDepth--;
 			return QVariantList();
 		}
 		else if(token == JsonTokenComma)
@@ -337,6 +367,7 @@ QVariant Json::parseArray(const QString &json, int &index, bool &success)
 
 			if(!success)
 			{
+				jsonParseDepth--;
 				return QVariantList();
 			}
 
@@ -344,6 +375,7 @@ QVariant Json::parseArray(const QString &json, int &index, bool &success)
 		}
 	}
 
+	jsonParseDepth--;
 	return QVariant(list);
 }
 
