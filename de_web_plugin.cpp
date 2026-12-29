@@ -12360,7 +12360,7 @@ void DeRestPluginPrivate::handleSceneClusterIndication(const deCONZ::ApsDataIndi
 
             Group *group = getGroupForId(groupId);
             LightNode *lightNode = getLightNodeForAddress(ind.srcAddress(), ind.srcEndpoint());
-            GroupInfo *groupInfo = getGroupInfo(lightNode, group->address());
+            GroupInfo *groupInfo = group ? getGroupInfo(lightNode, group->address()) : nullptr;
 
             if (group && lightNode && groupInfo && stream.status() != QDataStream::ReadPastEnd)
             {
@@ -12763,12 +12763,11 @@ void DeRestPluginPrivate::handleSceneClusterIndication(const deCONZ::ApsDataIndi
             stream >> nameLength;
 
             Group *group = getGroupForId(groupId);
-            Scene *scene = group->getScene(sceneId);
-
             if (!group)
             {
                 return;
             }
+            Scene *scene = group->getScene(sceneId);
 
             // discard scene name
             for (int i = 0; i < nameLength && !stream.atEnd(); i++)
@@ -12994,9 +12993,13 @@ void DeRestPluginPrivate::handleSceneClusterIndication(const deCONZ::ApsDataIndi
             stream >> sceneId;
 
             Group *group = getGroupForId(groupId);
+            if (!group)
+            {
+                return;
+            }
             Scene *scene = group->getScene(sceneId);
 
-            if (!group || !scene)
+            if (!scene)
             {
                 return;
             }
